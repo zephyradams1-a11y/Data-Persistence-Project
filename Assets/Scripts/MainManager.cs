@@ -12,12 +12,14 @@ public class MainManager : MonoBehaviour
     public Rigidbody Ball;
 
     public Text ScoreText;
+    public Text BestScoreText;
     public GameObject GameOverText;
 
     private bool m_Started = false;
     private int m_Points;
 
-    private bool m_GameOver = false;
+    private bool m_GameOver = false; 
+    private string playerName;
 
     // MIGRATED: InputAction replaces Input.GetKeyDown(KeyCode.Space)
     private InputAction m_LaunchAction;
@@ -43,6 +45,11 @@ public class MainManager : MonoBehaviour
     // Start is called before the first frame update
     void Start()
     {
+        playerName = DataManager.Instance.playerName;
+        ScoreText.text = $"{playerName} : {m_Points}";
+
+        UpdateBestScore();
+
         const float step = 0.6f;
         int perLine = Mathf.FloorToInt(4.0f / step);
 
@@ -86,7 +93,24 @@ public class MainManager : MonoBehaviour
     void AddPoint(int point)
     {
         m_Points += point;
-        ScoreText.text = $"Score : {m_Points}";
+
+        ScoreText.text = $"{playerName} : {m_Points}";
+
+        if (m_Points > DataManager.Instance.bestScore)
+        {
+            DataManager.Instance.bestScore = m_Points;
+            DataManager.Instance.bestPlayerName = playerName;
+
+            DataManager.Instance.SaveHighScore();
+
+            UpdateBestScore();
+        }
+    }
+
+    void UpdateBestScore()
+    {
+        BestScoreText.text =
+            $"Best Score : {DataManager.Instance.bestPlayerName} : {DataManager.Instance.bestScore}";
     }
 
     public void GameOver()
